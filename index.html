@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animalien biderketak</title>
+<meta name="claude:search" content="Haurrentzako joko bat euskaraz, biderketa-taulak (1etik 10era) errepasatzeko. Haurrak emaitza idazten du teklatu handi batekin, eta animalia-taldeak kontatu ditzake laguntza gisa. Puntuazio-errubrika baten arabera puntuak irabazten ditu, eta puntuekin animaliak adoptatzen ditu bere babeslekurako, denak elkarrekin bizi diren paisaia batean. Multiplication times-tables practice game for kids in Basque with an animal shelter to fill.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, cheerful, patient – a kind shelter keeper, never a test.
+   IDEA: an animal shelter (babeslekua) that grows as the child earns points in the times tables.
+   PICTURE: one shared landscape – meadow, trees, pond, sky – where every adopted animal lives together; the game itself (question, big keypad, groups to count).
+   COLOUR and TYPE: meadow green + sun yellow + coral accent on warm sand; night meadow in dark. Baloo 2 + Nunito.
+   LAYOUT: compact scene header, one card below; play = question left, keypad right; stacks under 700px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6de,#0f1f17);--ink:light-dark(#2b2117,#fbf2de);--soft:light-dark(#6b5a45,#c9bda3);
+--card:light-dark(#fffdf7,#183026);--line:light-dark(#ecdcb6,#2f4b3b);--leaf:light-dark(#2f8f4e,#5cc27c);
+--sun:#ffc23c;--coral:light-dark(#e2502f,#ff8a6a);--ok:light-dark(#2a9455,#5cd18a);
+--sky1:light-dark(#86d2ff,#0b1934);--sky2:light-dark(#dcf4ff,#1d3a55);
+--h1:light-dark(#a6d877,#1e4a2c);--h2:light-dark(#72bf5a,#173d24);--h3:light-dark(#4fa24a,#10301c);
+--water:light-dark(#4fb3e8,#1f5c86);--water2:light-dark(#8fd3f5,#2c7aa8);
+--nest:light-dark(#e6f4d4,#21402c);--trunk:light-dark(#8a5a2b,#4a321b);--tree:light-dark(#3f9a46,#1f5a2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,5vw,40px)}h3{font-size:22px;margin:18px 0 8px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
+.emo{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;line-height:1}
+.big{font-size:52px}.huge{font-size:clamp(60px,12vw,96px)}
+.s1{stop-color:var(--sky1)}.s2{stop-color:var(--sky2)}.sun{fill:var(--sun)}
+.hh1{fill:var(--h1)}.hh2{fill:var(--h2)}.hh3{fill:var(--h3)}.trunk{fill:var(--trunk)}.crown{fill:var(--tree)}
+.pond{fill:var(--water)}.pond2{fill:var(--water2)}.cloud{fill:#fff;opacity:.75}
+.hero{position:relative;height:clamp(210px,28vw,290px);overflow:hidden}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.htext{position:relative;padding:clamp(20px,4vw,40px) max(5vw,16px)}
+.htext p{margin:6px 0 0;font-weight:800;max-width:34ch}
+main{position:relative;max-width:960px;margin:-34px auto 40px;padding:0 12px}
+#view{background:var(--card);border-radius:30px;padding:clamp(16px,4vw,34px);box-shadow:0 10px 30px rgba(60,40,0,.12);border:3px solid var(--line)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.tabs button{border:3px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 18px;min-height:44px;font-weight:800}
+.tabs .on{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.pts{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font:800 20px "Baloo 2",sans-serif;background:var(--sun);color:#3a2a10;border-radius:999px;padding:4px 16px 2px 6px;white-space:nowrap}
+.pts i{width:28px;height:28px;border-radius:50%;background:#fff3c4;border:3px solid #d0920f;display:grid;place-items:center;font-style:normal;font-size:15px;line-height:1}
+.tabs .snd{font-weight:700;font-size:15px}
+.lead{font-size:19px;font-weight:700;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.tcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px 12px;border-radius:24px;border:3px solid var(--line);background:var(--bg);transition:transform .15s}
+.tcard:hover{transform:translateY(-3px);border-color:var(--sun)}
+.tcard.got{border-color:var(--leaf)}
+.tcard small{font-weight:700;color:var(--soft);font-size:14px}
+.tn{font:800 22px/1 "Baloo 2",sans-serif}
+.stars{color:var(--sun);letter-spacing:2px;font-size:22px;line-height:1}.stars i{font-style:normal;color:var(--line)}
+.mix{display:flex;align-items:center;gap:16px;width:100%;margin-top:18px;padding:16px 20px;border-radius:24px;border:0;background:var(--coral);color:#fff;text-align:left;box-shadow:0 6px 0 light-dark(#a8381f,#b8543b)}
+.mix .emo{font-size:48px}.mix b{font:800 24px/1.1 "Baloo 2",sans-serif}.mix>span:nth-child(2){flex:1}
+details.rub{margin-top:20px;border:3px solid var(--line);border-radius:22px;padding:4px 18px;background:var(--bg)}
+details.rub summary{font:800 20px "Baloo 2",sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center}
+table{border-collapse:collapse;width:100%;margin-bottom:8px}
+td{padding:7px 6px;border-bottom:2px solid var(--line);font-weight:700}
+td:last-child{text-align:right;white-space:nowrap;font:800 18px "Baloo 2",sans-serif}
+td.m{text-align:right;color:var(--soft);white-space:nowrap}
+tr.tot td{border:0;font:800 24px "Baloo 2",sans-serif;color:var(--leaf)}
+.btn{border:3px solid var(--line);background:var(--bg);border-radius:18px;padding:10px 20px;min-height:48px;font-weight:800}
+.btn.main{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.btn small{display:block;font-weight:700;opacity:.85;font-size:13px}
+.btn.ghost{background:none;padding:6px 12px;min-height:44px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.lhead{display:flex;gap:18px;align-items:center}
+.fact{margin:6px 0 0;color:var(--soft);font-weight:700}
+.trick{margin-top:16px;padding:14px 18px;border-radius:18px;background:light-dark(#fff1c4,#3a3218);font-weight:700}
+.trick b{display:block;font:800 20px "Baloo 2",sans-serif;color:light-dark(#9a6500,#ffc23c)}
+.hint{font-weight:700;color:var(--soft);margin:8px 0}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.row{border:3px solid var(--line);background:var(--bg);border-radius:16px;padding:8px;min-height:48px;font:800 22px/1 "Baloo 2",sans-serif;white-space:nowrap}
+.row b{color:var(--coral)}.row.on{background:var(--sun);border-color:var(--sun);color:#3a2a10}.row.on b{color:#3a2a10}
+.ptop{display:flex;align-items:center;gap:10px}
+.num{font:800 18px "Baloo 2",sans-serif;white-space:nowrap}
+.track{position:relative;flex:1;display:flex;justify-content:space-between;align-items:center;height:48px;padding:0 3%}
+.track i{width:12px;height:12px;border-radius:50%;background:var(--line)}.track i.done{background:var(--leaf)}
+.walker{position:absolute;top:4px;font-size:30px;transform:translateX(-50%)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"q q" "m pad";gap:18px 24px;align-items:center;margin-top:8px}
+.side{grid-area:m}.pad{grid-area:pad}
+.mrow{display:flex;align-items:center;gap:14px}
+.bubble{position:relative;background:var(--bg);border:3px solid var(--line);border-radius:18px;padding:8px 14px;font-weight:800}
+.bubble::before{content:"";position:absolute;left:-11px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:0;border-right-color:var(--line)}
+.q{grid-area:q;position:relative;font:800 clamp(40px,11vw,84px)/1.25 "Baloo 2",sans-serif;display:flex;gap:14px .3em;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0 0}
+.qt{white-space:nowrap}
+.slot{min-width:1.7em;padding:.04em .2em 0;line-height:1.15;border-radius:22px;background:var(--bg);border:4px dashed var(--coral);text-align:center;color:var(--coral)}
+.slot.empty{color:var(--line)}
+.slot.ok{border-style:solid;border-color:var(--ok);color:var(--ok);animation:pop .4s}
+.slot.bad{animation:shake .4s}
+.plus{position:absolute;right:0;top:-10px;font-size:34px;color:var(--ok);animation:rise 1.2s both;pointer-events:none}
+.gp{text-align:center;font-weight:700;color:var(--soft)}.gp b{color:var(--ink);font-family:"Baloo 2",sans-serif;font-size:20px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:330px;width:100%;justify-self:center}
+.pad button{min-height:64px;border:0;border-radius:18px;background:var(--sun);color:#3a2a10;font:800 32px/1 "Baloo 2",sans-serif;box-shadow:0 5px 0 #d0920f}
+.pad button:active{transform:translateY(3px);box-shadow:0 2px 0 #d0920f}
+.pad .del{background:var(--line);box-shadow:0 5px 0 light-dark(#cdb98c,#1d3327);color:var(--ink);font-size:26px}
+.pad .go{background:var(--ok);color:#fff;box-shadow:0 5px 0 light-dark(#1d6a3c,#2f8a55);font-size:24px}
+.help{display:block;margin:18px auto 0;background:var(--nest);border-color:var(--leaf)}
+.groups{margin-top:16px}.groups:empty{display:none}
+.cap{font-weight:800;text-align:center;margin:0 0 12px}
+.gwrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.grp{display:flex;flex-direction:column;align-items:center;gap:6px;animation:pop .35s both;animation-delay:var(--d)}
+.nest{display:grid;gap:3px;padding:8px 10px;border-radius:18px;background:var(--nest);border:3px solid var(--leaf)}
+.l .nest .emo{font-size:34px}.m .nest .emo{font-size:25px}.s .nest .emo{font-size:17px}
+.cnt{font:800 20px/1.4 "Baloo 2",sans-serif;background:var(--sun);color:#3a2a10;border-radius:999px;padding:0 12px;min-width:44px;text-align:center}
+.end{text-align:center}.end .stars{font-size:48px;display:block;margin:10px 0 4px}
+.end table{max-width:560px;margin:14px auto;text-align:left}
+.end .actions{justify-content:center}
+.lvl{font:800 24px "Baloo 2",sans-serif;color:var(--leaf);margin:0}
+.ref{position:relative;aspect-ratio:16/10;container-type:inline-size;border-radius:24px;overflow:hidden;border:3px solid var(--leaf)}
+.ref>svg{position:absolute;inset:0;width:100%;height:100%}
+.an{position:absolute;border:0;background:none;padding:0;font-size:calc(5cqw*var(--z));transform:translate(-50%,-100%);animation:bob 3.2s ease-in-out infinite;animation-delay:var(--dl);filter:drop-shadow(0 .4cqw 0 rgba(0,0,0,.18))}
+.an.new{animation:arrive .8s both,bob 3.2s ease-in-out .8s infinite}
+@keyframes arrive{from{transform:translate(-50%,-100%) scale(.2);opacity:0}60%{transform:translate(-50%,-100%) scale(1.3);opacity:1}}
+.refempty{position:absolute;left:8%;right:8%;top:40%;text-align:center;font:800 clamp(16px,3cqw,24px)/1.3 Nunito,sans-serif;background:var(--card);border-radius:18px;padding:12px}
+.info{min-height:3.2em;margin:12px 0 0;font-weight:700;text-align:center}
+.info b{font-family:"Baloo 2",sans-serif;font-size:20px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:20px;border:3px solid var(--line);background:var(--bg);text-align:center}
+.item b{font:800 18px "Baloo 2",sans-serif}
+.lat{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;color:var(--soft);font-size:15px}
+.item .lat{font-size:14px;line-height:1.25;margin-bottom:4px}
+.item button{width:100%;min-height:44px;border:0;border-radius:14px;background:var(--leaf);color:#fff;font-weight:800;padding:6px}
+.item button:disabled{background:var(--line);color:var(--soft);cursor:default}
+.item button.sure{background:var(--coral)}
+.item.own{border-color:var(--leaf);background:var(--nest)}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{opacity:1}}
+@keyframes bob{50%{transform:translate(-50%,-100%) translateY(-6%)}}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}30%{opacity:1}to{opacity:0;transform:translateY(-40px)}}
+@media(max-width:700px){.pgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"m" "q" "pad";gap:14px}.mrow{justify-content:center}.q{margin:0}.mrow .huge{font-size:56px}.pad button{min-height:58px}}
+@media(max-width:600px){.lhead .huge{font-size:60px}.pts{margin-left:0}.mix{flex-wrap:wrap}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ref{aspect-ratio:4/3}td{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+<svg class="scene" viewBox="0 0 1200 290" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient>
+<g id="tr"><rect class="trunk" x="-6" y="-8" width="12" height="40" rx="4"/><circle class="crown" r="30" cy="-28"/><circle class="crown" r="22" cx="-20" cy="-10"/><circle class="crown" r="22" cx="20" cy="-12"/><circle r="12" cx="-8" cy="-40" fill="#fff" opacity=".15"/></g></defs>
+<rect width="1200" height="290" fill="url(#sky)"/>
+<circle cx="1050" cy="70" r="62" class="sun" opacity=".25"/><circle cx="1050" cy="70" r="42" class="sun"/>
+<path class="hh1" d="M0 200 Q180 130 400 180 T820 165 T1200 150 V290 H0Z"/>
+<use href="#tr" x="250" y="176"/><use href="#tr" x="1020" y="168"/><use href="#tr" x="1100" y="180"/>
+<text x="600" y="185" font-size="64">🦒</text>
+<path class="hh2" d="M0 236 Q260 190 560 226 T1200 210 V290 H0Z"/>
+<text x="350" y="236" font-size="52">🐅</text><text x="860" y="232" font-size="48">🦍</text><text x="760" y="246" font-size="32">🐇</text>
+<path class="hh3" d="M0 272 Q300 244 640 266 T1200 258 V290 H0Z"/>
+</svg>
+<div class="htext"><h1>Animalien biderketak</h1><p>Ikasi biderketa-taulak, irabazi puntuak eta adoptatu animaliak zure babeslekurako!</p></div>
+</header>
+<main><section id="view" aria-live="polite"></section></main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const view=$('#view');
+const A=[null,
+{e:'🦏',n:'errinozerontea',s:'errinozeronte',f:'Errinozeronte indiarrak adar bakarra du.'},
+{e:'🐫',n:'gamelua',s:'gamelu',f:'Gamelu honek 2 konkor ditu, eta bertan koipea gordetzen du.'},
+{e:'🦥',n:'nagia',s:'nagi',f:'Nagi batzuek 3 atzapar dituzte esku bakoitzean, eta oso-oso poliki mugitzen dira.'},
+{e:'🐅',n:'tigrea',s:'tigre',f:'Tigreek 4 hanka dituzte, eta asko gustatzen zaie igeri egitea.'},
+{e:'🦍',n:'gorila',s:'gorila',f:'Gorilek 5 hatz dituzte esku bakoitzean, zuk bezala!'},
+{e:'🦈',n:'marrazoa',s:'marrazo',f:'Marrazoei hortzak erori eta berriak ateratzen zaizkie bizitza osoan.'},
+{e:'🐍',n:'sugea',s:'suge',f:'Sugeek ez dute betazalik: begiak irekita dituztela egiten dute lo.'},
+{e:'🐙',n:'olagarroa',s:'olagarro',f:'Olagarroek 8 beso dituzte, eta 3 bihotz!'},
+{e:'🐊',n:'krokodiloa',s:'krokodilo',f:'Krokodiloak dinosauroen garaitik bizi dira Lurrean.'},
+{e:'🦑',n:'txipiroia',s:'txipiroi',f:'Txipiroiek 10 beso dituzte: 8 beso labur eta 2 tentakulu luze.'}];
+const T=[null,
+'Edozein zenbaki bider 1, zenbaki bera da: 1 × 7 = 7',
+'Bikoitza da, zenbakia bi aldiz: 2 × 6 = 6 + 6 = 12',
+'Hiru aldiz batu: 3 × 4 = 4 + 4 + 4 = 12',
+'Bikoitzaren bikoitza: 4 × 3 → 3 + 3 = 6, eta 6 + 6 = 12',
+'Emaitzak beti zeroan edo bostean bukatzen dira: 5, 10, 15, 20, 25…',
+'Pentsatu 5eko taulan eta gehitu beste bat: 6 × 4 = 20 + 4 = 24',
+'Ordena alda dezakezu: 7 × 3 = 3 × 7 = 21. Asko badakizu jada!',
+'4ko taularen bikoitza: 8 × 3 → 4 × 3 = 12, eta 12 + 12 = 24',
+'Pentsatu 10eko taulan eta kendu bat: 9 × 4 = 40 − 4 = 36',
+'Jarri 0 bat bukaeran: 10 × 7 = 70'];
+const TIERS=[['Arruntak',20],['Bereziak',45],['Arraroak',80],['Kondairazkoak',150]];
+// id, emoji, name, tier, x%, y% (feet), size, fact, latin
+const R=[
+['untxia','🐇','untxia',0,24,96,.8,'Untxien hortzak bizitza osoan hazten dira.','Oryctolagus cuniculus'],
+['trikua','🦔','trikua',0,30,95,.8,'Trikuek 5.000 arantza inguru dituzte.','Erinaceus europaeus'],
+['katagorria','🐿️','katagorria',0,13,65,.8,'Katagorriek fruitu lehorrak lurpean ezkutatzen dituzte neguan jateko.','Sciurus vulgaris'],
+['saguzarra','🦇','saguzarra',0,28,20,.8,'Saguzarrak dira hegan egiten duten ugaztun bakarrak.','Pipistrellus pipistrellus'],
+['pinguinoa','🐧','pinguinoa',0,58,76,.9,'Pinguinoek ezin dute hegan egin, baina urpean hegan egiten dutela dirudi.','Aptenodytes forsteri'],
+['loroa','🦜','loroa',0,6,45,.8,'Loro batzuek hitzak ikasi eta errepika ditzakete.','Ara macao'],
+['hontza','🦉','hontza',0,14,41,.8,'Hontzek burua ia atzeraino bira dezakete.','Bubo bubo'],
+['ahatea','🦆','ahatea',0,67,75,.8,'Ahateen lumek ez dute ura pasatzen uzten.','Anas platyrhynchos'],
+['dortoka','🐢','dortoka',0,17,94,.9,'Dortoka erraldoi batzuk 150 urte baino gehiago bizi dira.','Aldabrachelys gigantea'],
+['tximeleta','🦋','tximeleta',0,37,32,.7,'Tximeletek oinekin dastatzen dute janaria.','Papilio machaon'],
+['barraskiloa','🐌','barraskiloa',0,40,99,.6,'Barraskiloak bere etxea bizkarrean darama beti.','Cornu aspersum'],
+['igaraba','🦦','igaraba',0,65,91,.9,'Itsas igarabek eskutik helduta egiten dute lo, ez urruntzeko.','Enhydra lutris'],
+['sagua','🐁','sagua',0,20,88,.6,'Saguek biboteak erabiltzen dituzte ilunpean bidea aurkitzeko.','Mus musculus'],
+['sugandila','🦎','sugandila',0,68,99,.7,'Sugandilek isatsa aska dezakete arriskuan daudenean, eta berriz hazten zaie.','Podarcis muralis'],
+['kangurua','🦘','kangurua',1,6,72,1.1,'Kangurukumeak amaren poltsan hazten dira.','Osphranter rufus'],
+['flamenkoa','🦩','flamenkoa',1,94,68,1,'Flamenkoak arrosak dira jaten dituzten ganba txikiengatik.','Phoenicopterus roseus'],
+['foka','🦭','foka',1,61,98,1,'Fokak igerilari bikainak dira, baina lurrean herrestan ibiltzen dira.','Phoca vitulina'],
+['izurdea','🐬','izurdea',1,70,84,1.1,'Izurdeek txistuka hitz egiten dute elkarren artean.','Tursiops truncatus'],
+['pauma','🦚','pauma',1,55,92,.9,'Pauma arrek luma koloretsuak zabaltzen dituzte haizemaile baten moduan.','Pavo cristatus'],
+['zebra','🦓','zebra',1,13,82,1.2,'Zebra bakoitzak bere marrak ditu: ez dago bi zebra berdin.','Equus quagga'],
+['kastorea','🦫','kastorea',1,55,85,.9,'Kastoreek zuhaitzak hortzekin mozten dituzte ibaietan presak egiteko.','Castor fiber'],
+['lama','🦙','lama',1,4,88,1.1,'Lamek tu egiten dute haserretzen direnean.','Lama glama'],
+['mofeta','🦨','mofeta',1,36,97,.8,'Mofetek usain oso txarra botatzen dute beren burua babesteko.','Mephitis mephitis'],
+['beltxarga','🦢','beltxarga',1,75,74,.9,'Beltxargek bizitza osorako aukeratzen dute bikotea.','Cygnus olor'],
+['tximinoa','🐒','tximinoa',1,10,32,.9,'Japoniako tximino hauek ur beroko iturrietan bainatzen dira neguan.','Macaca fuscata'],
+['oreina','🦌','oreina',1,57,62,1.1,'Oreinen adarrak urtero erori eta berriro hazten dira.','Cervus elaphus'],
+['azkonarra','🦡','azkonarra',1,9,97,.8,'Azkonarrak lurpeko tunel luzeetan bizi dira.','Meles meles'],
+['tigrea','🐅','tigrea',2,26,83,1.2,'Tigre bakoitzaren marrak bakarrak dira, hatz-markak bezala.','Panthera tigris'],
+['leopardoa','🐆','leopardoa',2,53,51,1,'Leopardoek beren harrapakinak zuhaitzetara igotzen dituzte.','Panthera pardus'],
+['elefantea','🐘','elefantea',2,21,71,1.5,'Elefanteak dira lurreko animaliarik handienak.','Loxodonta africana'],
+['jirafa','🦒','jirafa',2,37,59,1.6,'Jirafaren mihia 50 zentimetro ingurukoa da, eta morea!','Giraffa camelopardalis'],
+['hipopotamoa','🦛','hipopotamoa',2,78,93,1.2,'Hipopotamoek eguna uretan ematen dute eguzkitik babesteko.','Hippopotamus amphibius'],
+['errinozerontea','🦏','errinozerontea',2,44,72,1.3,'Errinozerontearen adarra gure azazkalen material beretik egina dago.','Ceratotherium simum'],
+['arranoa','🦅','arranoa',2,47,14,1,'Arranoek gizakiek baino askoz hobeto ikusten dute urrunera.','Aquila chrysaetos'],
+['orangutana','🦧','orangutana',2,90,52,1.1,'Orangutanek gauero ohe berria egiten dute zuhaitzetan.','Pongo pygmaeus'],
+['gorila','🦍','gorila',2,38,83,1.2,'Gorilak oso indartsuak dira, baina landareak jaten dituzte batez ere.','Gorilla gorilla'],
+['krokodiloa','🐊','krokodiloa',2,64,69,1.2,'Krokodiloek ezin dute mihia ahotik kanpora atera.','Crocodylus niloticus'],
+['marrazoa','🦈','marrazoa',2,89,89,1,'Marrazo zuria 6 metroraino hel daiteke.','Carcharodon carcharias'],
+['dromedarioa','🐪','dromedarioa',2,33,71,1.3,'Dromedarioak konkor bakarra du, eta egun askotan egon daiteke ura edan gabe.','Camelus dromedarius'],
+['bisontea','🦬','bisontea',2,50,82,1.3,'Europako bisontea da Europako lurreko animaliarik astunena.','Bison bonasus'],
+['balea','🐋','balea',3,85,81,1.5,'Balea urdina da inoiz bizi izan den animaliarik handiena.','Balaenoptera musculus'],
+['tiranosauroa','🦖','tiranosauroa',3,46,95,1.5,'Tiranosauroak duela 66 milioi urte bizi ziren.','Tyrannosaurus rex'],
+['brakiosauroa','🦕','brakiosauroa',3,28,58,1.7,'Brakiosauroak lepo luze-luzea zuen, zuhaitzen goialdeko hostoak jateko.','Brachiosaurus altithorax'],
+['dragoia','🐉','dragoia',3,75,26,1.6,'Dragoiak ipuinetan bakarrik bizi dira… eta zure babeslekuan!',''],
+['mamuta','🦣','mamuta',3,47,61,1.6,'Mamut iletsuak izotz aroan bizi ziren, ile luze eta lodiz estalita.','Mammuthus primigenius']
+].map(([id,e,n,tier,x,y,z,f,la])=>({id,e,n,tier,x,y,z,f,la,p:TIERS[tier][1]}));
+['Rhinoceros unicornis','Camelus bactrianus','Bradypus variegatus','Panthera tigris','Gorilla gorilla','Carcharodon carcharias','Python regius','Octopus vulgaris','Crocodylus niloticus','Loligo vulgaris'].forEach((l,i)=>A[i+1].la=l);
+const lat=r=>r.la?`<i class="lat">${r.la}</i>`:'<i class="lat">Kondairako animalia</i>';
+const ko=t=>t+([1,5,10].includes(t)?'eko':'ko');
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const pick=a=>a[Math.random()*a.length|0];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const PRAISE=['Oso ondo!','Bikain!','Zoragarri!','Primeran!','Hori da!','Ederki!','Txapeldun!'];
+const KEY='bider-babeslekua-v1';
+let S={pts:0,best:{},own:[]};
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.best)S=r;
+else{const o=JSON.parse(localStorage.getItem('bider-zoo-v1'));if(o&&o.stars)S.pts=Object.values(o.stars).reduce((a,b)=>a+b,0)*10+(o.bonus||0)*20}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+{const OLD={azeria:20,panda:45,koala:45,lehoia:80,hartzzuria:80,unikornioa:150},keep=S.own.filter(id=>R.some(r=>r.id==id));if(keep.length<S.own.length){S.pts+=S.own.filter(id=>!keep.includes(id)).reduce((a,id)=>a+(OLD[id]||0),0);S.own=keep;save()}}
+const LV=s=>s>=27?3:s>=18?2:1;
+const starStr=n=>`<span class="stars" role="img" aria-label="${n} izar 3tik">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;
+let snd=true,ac=null,P=null,qid=0;
+function beep(ok){if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const n=ac.currentTime;(ok?[523,659,784]:[330,262]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=n+i*.1;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
+const ptsPill=()=>`<span class="pts"><i>★</i><span id="ptsn">${S.pts}</span> puntu</span>`;
+const tabs=a=>`<nav class="tabs"><button data-go="home" class="${a=='home'?'on':''}">Taulak</button><button data-go="ref" class="${a=='ref'?'on':''}">Babeslekua</button><button class="snd" data-snd aria-pressed="${snd}">Soinua: ${snd?'bai':'ez'}</button>${ptsPill()}</nav>`;
+const RUBRIC=`<table><tr><td colspan="2"><b>Erantzun bakoitzeko</b></td></tr>
+<tr><td>Lehen saiakeran, laguntzarik gabe</td><td>3 puntu</td></tr>
+<tr><td>Lehen saiakeran, «Kontatu nirekin» erabilita</td><td>2 puntu</td></tr>
+<tr><td>Bigarren edo hirugarren saiakeran</td><td>1 puntu</td></tr>
+<tr><td>Erantzuna ikusi ondoren</td><td>0 puntu</td></tr>
+<tr><td colspan="2"><b>Sariak</b></td></tr>
+<tr><td>5 jarraian, laguntzarik gabe (bolada)</td><td>+5</td></tr>
+<tr><td>Taula bukatzea</td><td>+5</td></tr>
+<tr><td>Nahasian edo Erronka handian jolastea</td><td>+10</td></tr>
+</table>`;
+function home(){
+view.innerHTML=tabs('home')+`<p class="lead">Aukeratu taula bat, irabazi puntuak eta adoptatu animaliak zure babeslekurako.</p>
+<div class="grid">${A.slice(1).map((a,i)=>{const t=i+1,b=S.best[t];return `<button class="tcard ${b!=null?'got':''}" data-t="${t}"><span class="emo big">${a.e}</span><span class="tn">${ko(t)} taula</span>${starStr(b!=null?LV(b):0)}<small>${b!=null?'Onena: '+b+' puntu':'Jolastu gabe'}</small></button>`}).join('')}</div>
+<button class="mix" data-mix><span class="emo">🐉</span><span><b>Erronka handia</b><br>2tik 10erako taula guztiak nahastuta. +10 puntu gehiago!</span></button>
+<details class="rub"><summary>Nola lortzen dira puntuak?</summary>${RUBRIC}</details>`}
+function groupsHTML(t,m,hide){const a=A[t],n=t*m,sz=n>60?'s':n>24?'m':'l';
+let h=`<p class="cap">${m} talde, eta talde bakoitzean ${t} ${a.s}. Kontatu taldez talde:</p><div class="gwrap ${sz}">`;
+for(let k=1;k<=m;k++)h+=`<div class="grp" style="--d:${k*90}ms"><div class="nest" style="grid-template-columns:repeat(${Math.min(t,5)},auto)">${`<span class="emo">${a.e}</span>`.repeat(t)}</div><span class="cnt">${hide&&k==m?'?':t*k}</span></div>`;
+return h+'</div>'}
+function learn(t){const a=A[t];
+view.innerHTML=tabs('home')+`<div class="lhead"><span class="emo huge">${a.e}</span><div><h2>${ko(t)} taula</h2><p class="fact"><b>${cap(a.n)}</b> · ${lat(a)}<br>${a.f}</p></div></div>
+<div class="trick"><b>Trukoa</b>${T[t]}</div>
+<div class="actions"><button class="btn main" data-play="o" data-tt="${t}">Jolastu ordenan<small>errazagoa</small></button><button class="btn" data-play="n" data-tt="${t}">Jolastu nahasian<small>zailagoa · +10 puntu</small></button></div>
+<p class="hint">Sakatu lerro bat, eta ${cap(a.n)}k taldeak erakutsiko dizkizu:</p>
+<div class="rows">${[...Array(10)].map((_,i)=>`<button class="row" data-row="${i+1}" data-tt="${t}">${t} × ${i+1} = <b>${t*(i+1)}</b></button>`).join('')}</div>
+<div id="groups" class="groups"></div>`}
+function start(mode,t){let qs;
+if(mode=='mix'){const all=[];for(let a=2;a<=10;a++)for(let b=1;b<=10;b++)all.push({t:a,m:b});qs=shuffle(all).slice(0,10)}
+else{qs=[...Array(10)].map((_,i)=>({t,m:i+1}));if(mode=='n')shuffle(qs)}
+P={mode,t,qs,i:0,k:[0,0,0,0],streak:0,sb:0,gp:0};ask()}
+function ask(){const q=P.qs[P.i],a=A[q.t];Object.assign(P,{c:q.t*q.m,v:'',tries:0,helped:false,shown:false,on:true});qid++;
+view.innerHTML=`<div class="ptop"><button class="btn ghost" data-go="${P.mode=='mix'?'home':'learn'}">← Utzi</button><div class="track" aria-hidden="true">${[...Array(10)].map((_,k)=>`<i class="${k<P.i?'done':''}"></i>`).join('')}<span class="walker emo" style="left:${3+P.i*10.4}%">${a.e}</span></div><span class="num">${P.i+1} / 10</span></div>
+<div class="pgrid"><div class="q"><span class="qt">${q.t} × ${q.m} =</span><span class="slot empty" id="slot">?</span></div>
+<div class="side"><div class="mrow"><span class="emo huge">${a.e}</span><div class="bubble" id="bub">${P.i?'Zenbat da?':'Kaixo! Idatzi emaitza.'}</div></div>
+<p class="gp">Partida honetan: <b id="gp">${P.gp}</b> puntu</p></div>
+<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button class="del" data-k="del" aria-label="Ezabatu">⌫</button><button data-k="0">0</button><button class="go" data-k="ok">Ados</button></div></div>
+<button class="btn help" data-help>Kontatu nirekin</button>
+<div id="groups" class="groups"></div>`}
+function showHelp(){const g=$('#groups'),q=P.qs[P.i];if(!g.innerHTML){g.innerHTML=groupsHTML(q.t,q.m,true);g.scrollIntoView({behavior:'smooth',block:'nearest'})}}
+function paint(){const s=$('#slot');s.textContent=P.v||'?';s.classList.toggle('empty',!P.v)}
+function key(k){if(!P||!P.on)return;
+if(k=='del'){P.v=P.v.slice(0,-1);paint()}
+else if(k=='ok')check();
+else if(P.v.length<3){P.v=(P.v+k).replace(/^0+(?=\d)/,'');paint()}}
+function check(){const s=$('#slot'),bub=$('#bub'),v=+P.v;
+if(!P.v){bub.textContent='Lehenik, idatzi zenbaki bat.';return}
+if(v==P.c){P.on=false;const lvl=P.shown?3:P.tries?2:P.helped?1:0,p=[3,2,1,0][lvl];P.k[lvl]++;
+let msg=pick(PRAISE);if(lvl==0){P.streak++;if(P.streak%5==0){P.sb+=5;msg='Bolada! +5 puntu';}}else P.streak=0;
+const got=p+(lvl==0&&P.streak%5==0?5:0);P.gp+=got;S.pts+=got;save();
+s.classList.add('ok');bub.textContent=msg;beep(true);$('#gp').textContent=P.gp;$('#ptsn')&&($('#ptsn').textContent=S.pts);
+if(got){const f=document.createElement('span');f.className='plus';f.textContent='+'+got;$('.q').append(f)}
+const g=$('#groups');if(g.innerHTML)g.querySelector('.grp:last-child .cnt').textContent=P.c;
+const my=qid;setTimeout(()=>{if(my!=qid||!P)return;P.i++;P.i<10?ask():end()},1500)}
+else{P.tries++;P.streak=0;P.v='';paint();s.classList.remove('bad');void s.offsetWidth;s.classList.add('bad');beep(false);showHelp();
+if(P.tries>=3){P.shown=true;bub.textContent=`Emaitza ${P.c} da. Idatzi zuk ere!`;const c=$('#groups .grp:last-child .cnt');if(c)c.textContent=P.c}
+else bub.textContent=v>P.c?'Handiegia! Saiatu zenbaki txikiago batekin.':'Txikiegia! Saiatu zenbaki handiago batekin.'}}
+function end(){P.on=false;const k=P.k,base=k[0]*3+k[1]*2+k[2],fin=5,mx=P.mode=='o'?0:10;
+S.pts+=fin+mx;let lv='';
+if(P.mode!='mix'){const old=S.best[P.t];if(old==null||base>old)S.best[P.t]=base;
+lv=`${starStr(LV(base))}<p class="fact">${ko(P.t)} taulan zure onena: ${S.best[P.t]} puntu${old!=null&&base>old?' · Marka berria!':''}</p>`}
+save();const tot=base+P.sb+fin+mx;
+const nx=R.filter(r=>!S.own.includes(r.id)).sort((a,b)=>a.p-b.p),can=nx.find(r=>r.p<=S.pts);
+const tip=!nx.length?'Animalia guztiak dituzu babeslekuan. Txapeldun handia zara!':can?`Nahikoa puntu dituzu ${can.n} adoptatzeko!`:(d=>d==1?'Puntu bat falta zaizu hurrengo animaliarako.':`${d} puntu falta zaizkizu hurrengo animaliarako.`)(nx[0].p-S.pts);
+view.innerHTML=`<div class="end"><h2>${pick(['Bukatu duzu!','Lan bikaina!','Egina!'])}</h2>${lv}
+<table><tr><td>Lehen saiakeran, laguntzarik gabe</td><td class="m">${k[0]} × 3</td><td>${k[0]*3}</td></tr>
+<tr><td>Lehen saiakeran, laguntzarekin</td><td class="m">${k[1]} × 2</td><td>${k[1]*2}</td></tr>
+<tr><td>Bigarren edo hirugarren saiakeran</td><td class="m">${k[2]} × 1</td><td>${k[2]}</td></tr>
+<tr><td>Erantzuna ikusi ondoren</td><td class="m">${k[3]} × 0</td><td>0</td></tr>
+<tr><td>Boladak</td><td class="m"></td><td>+${P.sb}</td></tr>
+<tr><td>Bukatzeagatik</td><td class="m"></td><td>+${fin}</td></tr>
+${mx?`<tr><td>Nahasian jolasteagatik</td><td class="m"></td><td>+${mx}</td></tr>`:''}
+<tr class="tot"><td>Guztira</td><td></td><td>${tot} puntu</td></tr></table>
+<p class="lead">Orain ${S.pts} puntu dituzu. ${tip}</p>
+<div class="actions"><button class="btn main" data-go="ref">Joan babeslekura</button><button class="btn" data-again>Berriro jolastu</button><button class="btn" data-go="home">Taulak</button></div></div>`;beep(true)}
+const SCENE=`<svg viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs>
+<rect width="160" height="100" fill="url(#sky2)"/><circle cx="142" cy="13" r="9" class="sun" opacity=".3"/><circle cx="142" cy="13" r="6" class="sun"/>
+<ellipse class="cloud" cx="22" cy="12" rx="10" ry="3"/><ellipse class="cloud" cx="100" cy="9" rx="13" ry="3.4"/>
+<path class="hh1" d="M0 50 Q30 38 60 47 T120 44 T160 42 V100 H0Z"/><path class="hh2" d="M0 58 Q40 52 80 57 T160 55 V100 H0Z"/>
+<path class="hh3" d="M0 100 V96 Q50 92 100 97 T160 96 V100Z" opacity=".6"/>
+<ellipse class="pond2" cx="125" cy="80" rx="31" ry="15"/><ellipse class="pond" cx="125" cy="80.5" rx="29" ry="13.5"/><ellipse cx="117" cy="76" rx="9" ry="1.6" fill="#fff" opacity=".25"/>
+<rect class="trunk" x="14.6" y="34" width="3" height="30" rx="1"/><circle class="crown" cx="16" cy="36" r="10"/><circle class="crown" cx="9" cy="43" r="7"/><circle class="crown" cx="23" cy="43" r="7"/>
+<rect class="trunk" x="82" y="44" width="2.4" height="16" rx="1"/><circle class="crown" cx="83" cy="45" r="7.5"/>
+<rect class="trunk" x="142.8" y="47" width="2.4" height="17" rx="1"/><circle class="crown" cx="144" cy="48" r="7"/><ellipse cx="98" cy="97" rx="6" ry="3" fill="#9a958a"/><ellipse cx="96.5" cy="95.8" rx="3" ry="1.2" fill="#fff" opacity=".25"/></svg>`;
+function ref(nw,msg){const mine=R.filter(r=>S.own.includes(r.id));
+view.innerHTML=tabs('ref')+`<p class="lead">Hau da zure babeslekua. Animalia guztiak elkarrekin bizi dira hemen!</p>
+<div class="ref">${SCENE}${mine.map((r,i)=>`<button class="an emo ${r.id==nw?'new':''}" data-an="${r.id}" style="left:${r.x}%;top:${r.y}%;--z:${r.z};--dl:${-(i*.7)%3.2}s" aria-label="${cap(r.n)}">${r.e}</button>`).join('')}
+${mine.length?'':'<div class="refempty">Babeslekua hutsik dago oraindik. Irabazi puntuak tauletan eta adoptatu zure lehen animalia!</div>'}</div>
+<p class="info" id="info">${msg||(mine.length?'Sakatu animalia bat haren berri jakiteko.':'')}</p>
+<h2>Adoptatu animalia bat</h2>
+${TIERS.map((t,ti)=>`<h3>${t[0]} · ${t[1]} puntu</h3><div class="shop">${R.filter(r=>r.tier==ti).map(r=>{const own=S.own.includes(r.id),d=r.p-S.pts;return `<div class="item ${own?'own':''}"><span class="emo big">${r.e}</span><b>${cap(r.n)}</b>${lat(r)}<button data-adopt="${r.id}" ${own||d>0?'disabled':''}>${own?'Babeslekuan':d>0?d+' puntu falta':'Adoptatu'}</button></div>`}).join('')}</div>`).join('')}`}
+const top=()=>{if(view.getBoundingClientRect().top<0)view.scrollIntoView({block:'start'})};
+view.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.k!=null){key(d.k);return}
+if(d.go){if(P)P.on=false;qid++;P&&d.go=='learn'?learn(P.t):d.go=='ref'?ref():home();top()}
+else if(d.t){learn(+d.t);top()}
+else if(d.play){start(d.play,+d.tt);top()}
+else if('mix' in d){start('mix');top()}
+else if('help' in d){if(P.on&&!P.tries)P.helped=true;showHelp()}
+else if(d.row){view.querySelectorAll('.row').forEach(r=>r.classList.toggle('on',r==b));const g=$('#groups');g.innerHTML=groupsHTML(+d.tt,+d.row,false);g.scrollIntoView({behavior:'smooth',block:'nearest'})}
+else if('again' in d){start(P.mode,P.t);top()}
+else if('snd' in d){snd=!snd;b.textContent='Soinua: '+(snd?'bai':'ez');b.setAttribute('aria-pressed',snd)}
+else if(d.an){const r=R.find(x=>x.id==d.an);$('#info').innerHTML=`<b>${cap(r.n)}</b> · ${lat(r)}<br>${r.f}`}
+else if(d.adopt){const r=R.find(x=>x.id==d.adopt);
+if(!b.classList.contains('sure')){view.querySelectorAll('.item .sure').forEach(x=>{x.classList.remove('sure');x.textContent='Adoptatu'});b.classList.add('sure');b.textContent='Ziur? Sakatu berriro';return}
+if(S.pts<r.p||S.own.includes(r.id))return;S.pts-=r.p;S.own.push(r.id);save();beep(true);
+ref(r.id,`<b>Ongi etorri, ${r.n}!</b> ${lat(r)}<br>Orain zure babeslekuan bizi da. ${r.f}`);view.querySelector('.ref').scrollIntoView({behavior:'smooth',block:'center'})}});
+document.addEventListener('keydown',e=>{if(!P||!P.on||e.ctrlKey||e.metaKey||e.altKey)return;
+if(/^[0-9]$/.test(e.key)){e.preventDefault();key(e.key)}
+else if(e.key=='Backspace'){e.preventDefault();key('del')}
+else if(e.key=='Enter'){e.preventDefault();key('ok')}});
+home();
+}
+</script>
+</body>
+</html>
